@@ -1,0 +1,32 @@
+# Version control & CI
+.git
+.gitignore
+.gitattributes
+.github
+.distignore
+
+# WordPress.org assets (synced separately to SVN /assets)
+.wordpress-org
+
+# Editor & OS files
+.editorconfig
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Dependencies & build tooling
+node_modules
+vendor
+package.json
+package-lock.json
+composer.json
+composer.lock
+
+# Documentation & tests
+CHANGELOG.md
+tests
+
+# Logs & archives
+*.log
+*.zip

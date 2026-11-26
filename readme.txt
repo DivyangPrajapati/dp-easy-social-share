@@ -98,7 +98,6 @@ This plugin uses Font Awesome to provide social media icons for sharing posts an
 = 2.0.0 =
 * Added: Floating share sidebar, fixed to the left or right edge of the screen, with its own enable/disable, post type targeting, and position setting, independent of inline icons.
 * Added: Subtle slide-in and fade-in entrance animation for the floating sidebar (respects the visitor's reduced-motion preference).
-* Added: Tab-style rounded edge on floating icons (rounded on the outer edge only, flush against the screen edge) instead of full circles.
 * Added: Time-delayed, dismissible "please rate us" admin notice, shown only after a week of active use, with rate now / already rated / maybe later options that persist your choice.
 * Added: Brand logo in the admin settings header.
 * Tested for compatibility with WordPress 7.0.
@@ -128,7 +127,7 @@ This plugin uses Font Awesome to provide social media icons for sharing posts an
 
 == Upgrade Notice ==
 
-= Unreleased =
+= 2.0.0 =
 Adds a floating share sidebar, an admin rating prompt. See changelog for details.
 
 = 1.1.3 =

@@ -1,0 +1,34 @@
+name: Deploy to WordPress.org
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Push release to WordPress.org SVN
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify version matches tag
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PLUGIN_VERSION=$(grep -iE '^\s*\*\s*Version:' dp-easy-social-share.php | sed -E 's/.*Version:\s*//I' | tr -d '[:space:]')
+          README_VERSION=$(grep -iE '^Stable tag:' readme.txt | sed -E 's/.*Stable tag:\s*//I' | tr -d '[:space:]')
+          if [ "$TAG_VERSION" != "$PLUGIN_VERSION" ] || [ "$TAG_VERSION" != "$README_VERSION" ]; then
+            echo "Version mismatch: tag=$TAG_VERSION, plugin=$PLUGIN_VERSION, readme=$README_VERSION"
+            exit 1
+          fi
+
+      - name: WordPress Plugin Deploy
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SLUG: dp-easy-social-share
