@@ -85,6 +85,7 @@ class DPESSR_Social_Share_Front {
             $networks       = $general['networks'] ?? [];
             $wrapper_classes = 'dpessr-icons dpessr-colors-brand dpessr-floating dpessr-floating-' . esc_attr($position);
 
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_icons_html() escapes each value (esc_url/esc_attr/esc_html) internally before returning the markup.
             echo $this->render_icons_html( $networks, $url, $title, $wrapper_classes );
         }
     }

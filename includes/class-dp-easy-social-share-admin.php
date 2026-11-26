@@ -144,7 +144,7 @@ class DPESSR_Social_Share_Admin {
                 ?>
             </p>
             <p>
-                <a href="<?php echo esc_url( 'https://wordpress.org/support/plugin/dp-easy-social-share/reviews/?filter=5#new-post' ); ?>" class="button button-primary dpessr-rate-link" target="_blank" rel="noopener noreferrer" data-mark-url="<?php echo esc_url( $rate_mark_url ); ?>">
+                <a href="<?php echo esc_url( 'https://wordpress.org/support/plugin/dp-easy-social-share/reviews/#new-post' ); ?>" class="button button-primary dpessr-rate-link" target="_blank" rel="noopener noreferrer" data-mark-url="<?php echo esc_url( $rate_mark_url ); ?>">
                     <?php esc_html_e( '★★★★★ Sure, I\'ll rate it!', 'dp-easy-social-share' ); ?>
                 </a>
                 <a href="<?php echo esc_url( $already_url ); ?>" class="button">
@@ -222,7 +222,7 @@ class DPESSR_Social_Share_Admin {
         <div class="dpessr-admin-header">
             <div class="dpessr-admin-header-inner">
                 <div class="dpessr-header-logo">
-                    <img src="<?php echo DPESSR_PLUGIN_URL . 'assets/admin/images/logo.svg'; ?>" alt="DP Easy Social Share - Logo" class="dpessr-logo" />
+                    <img src="<?php echo esc_url( DPESSR_PLUGIN_URL . 'assets/admin/images/logo.svg' ); ?>" alt="DP Easy Social Share - Logo" class="dpessr-logo" />
                     <span class="dpessr-admin-header-title"><?php esc_html_e( 'DP Easy Social Share', 'dp-easy-social-share' ); ?></span>
                 </div>
             </div>
@@ -395,6 +395,8 @@ class DPESSR_Social_Share_Admin {
 
         if ( isset( $input['networks'] ) && is_array( $input['networks'] ) ) {
             $sanitized['networks'] = array_map( 'sanitize_text_field', $input['networks'] );
+        } else {
+            $sanitized['networks'] = [];
         }
 
         return $sanitized;
@@ -467,8 +469,8 @@ class DPESSR_Social_Share_Admin {
             $checked    = isset( $options['networks'] ) && in_array( $key, $options['networks'], true );
             $field_id   = 'dpessr-general-network-' . esc_attr( $key );
             echo '<div class="dpessr-form-checkbox">
-                <input type="checkbox" class="dpessr-form-check-input" name="dpessr_share_settings[general][networks][]" id="' . $field_id . '" value="' . esc_attr( $key ) . '"' . checked( $checked, true, false ) . '>
-                <label class="dpessr-form-check-label" for="' . $field_id . '" >'  . esc_html( ucfirst( $icon['name'] ) ) . '</label>
+                <input type="checkbox" class="dpessr-form-check-input" name="dpessr_share_settings[general][networks][]" id="' . esc_attr( $field_id ) . '" value="' . esc_attr( $key ) . '"' . checked( $checked, true, false ) . '>
+                <label class="dpessr-form-check-label" for="' . esc_attr( $field_id ) . '" >'  . esc_html( ucfirst( $icon['name'] ) ) . '</label>
                 </div>';
         }
         echo '</div>';
@@ -505,8 +507,8 @@ class DPESSR_Social_Share_Admin {
             $checked    = isset( $options['post_types'] ) && in_array( $post_type, $options['post_types'], true );
             $field_id   = 'dpessr-inline-post-type-' . esc_attr( $post_type );
             echo '<div class="dpessr-form-checkbox">
-                <input type="checkbox" class="dpessr-form-check-input" name="dpessr_share_settings[inline][post_types][]" id="' . $field_id . '" value="' . esc_attr( $post_type ) . '"' . checked( $checked, true, false ) . '>' .
-                '<label class="dpessr-form-check-label" for="' . $field_id . '" >'  . esc_html( ucfirst( $post_type ) ) . '</label>' .
+                <input type="checkbox" class="dpessr-form-check-input" name="dpessr_share_settings[inline][post_types][]" id="' . esc_attr( $field_id ) . '" value="' . esc_attr( $post_type ) . '"' . checked( $checked, true, false ) . '>' .
+                '<label class="dpessr-form-check-label" for="' . esc_attr( $field_id ) . '" >'  . esc_html( ucfirst( $post_type ) ) . '</label>' .
                 '</div>';
         }
         echo '</div>';
@@ -562,8 +564,8 @@ class DPESSR_Social_Share_Admin {
             $checked    = isset( $options['post_types'] ) && in_array( $post_type, $options['post_types'], true );
             $field_id   = 'dpessr-floating-post-type-' . esc_attr( $post_type );
             echo '<div class="dpessr-form-checkbox">
-                <input type="checkbox" class="dpessr-form-check-input" name="dpessr_share_settings[floating][post_types][]" id="' . $field_id . '" value="' . esc_attr( $post_type ) . '"' . checked( $checked, true, false ) . '>' .
-                '<label class="dpessr-form-check-label" for="' . $field_id . '" >'  . esc_html( ucfirst( $post_type ) ) . '</label>' .
+                <input type="checkbox" class="dpessr-form-check-input" name="dpessr_share_settings[floating][post_types][]" id="' . esc_attr( $field_id ) . '" value="' . esc_attr( $post_type ) . '"' . checked( $checked, true, false ) . '>' .
+                '<label class="dpessr-form-check-label" for="' . esc_attr( $field_id ) . '" >'  . esc_html( ucfirst( $post_type ) ) . '</label>' .
                 '</div>';
         }
         echo '</div>';
