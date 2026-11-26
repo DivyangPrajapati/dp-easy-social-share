@@ -4,8 +4,8 @@ Donate link: https://www.paypal.com/paypalme/PrajapatiDivyang
 Tags: social, social share, social icons, social media, sharing
 Requires at least: 5.0
 Requires PHP: 7.0
-Tested up to: 7.1
-Stable tag: 2.0.0
+Tested up to: 7.2
+Stable tag: 2.0.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -95,6 +95,11 @@ This plugin uses Font Awesome to provide social media icons for sharing posts an
 
 == Changelog ==
 
+= 2.0.1 =
+* Fixed: Share URL placeholders for WhatsApp, Reddit, and Email so post titles populate properly.
+* Fixed: Escaping of admin settings attributes and header logo URL, plus consistent empty-networks sanitization.
+* Tested for compatibility with WordPress 7.2.
+
 = 2.0.0 =
 * Added: Floating share sidebar, fixed to the left or right edge of the screen, with its own enable/disable, post type targeting, and position setting, independent of inline icons.
 * Added: Subtle slide-in and fade-in entrance animation for the floating sidebar (respects the visitor's reduced-motion preference).
@@ -126,6 +131,9 @@ This plugin uses Font Awesome to provide social media icons for sharing posts an
 * Basic social sharing functionality.
 
 == Upgrade Notice ==
+
+= 2.0.1 =
+Fixes WhatsApp, Reddit, and Email share URL title placeholders, improves admin escaping, and adds WordPress 7.2 compatibility.
 
 = 2.0.0 =
 Adds a floating share sidebar, an admin rating prompt. See changelog for details.

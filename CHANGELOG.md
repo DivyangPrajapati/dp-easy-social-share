@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 -
 
+## [2.0.1] - 2026-11-26
+### Fixed
+- Share URL `{title}` placeholders for WhatsApp, Reddit, and Email.
+- Escaping of admin settings checkbox attributes and header logo URL, plus consistent empty-networks sanitization.
+
+### Changed
+- Added WordPress.org SVN deployment GitHub Action workflow, `.distignore`, and `.gitignore`.
+- Updated compatibility to WordPress 7.2.
+
 ## [2.0.0] - 2026-09-18
 ### Added
 - Floating share sidebar, fixed to the left or right edge of the screen, with its own enable/disable toggle, post type targeting, and position setting, independent of inline icons.
