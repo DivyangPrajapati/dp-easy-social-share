@@ -168,6 +168,28 @@ class DPESSR_Social_Share_Helper {
     }
 
     /**
+     * Retrieve merged share settings with defaults applied per group.
+     *
+     * @return array Complete settings array with 'general', 'inline', and 'floating' groups.
+     */
+    public static function get_share_settings() {
+        $defaults = self::get_default_share_settings();
+        $saved    = get_option( 'dpessr_share_settings', [] );
+
+        if ( ! is_array( $saved ) ) {
+            $saved = [];
+        }
+
+        $settings = [];
+        foreach ( $defaults as $group => $group_defaults ) {
+            $group_saved        = isset( $saved[ $group ] ) && is_array( $saved[ $group ] ) ? $saved[ $group ] : [];
+            $settings[ $group ] = wp_parse_args( $group_saved, $group_defaults );
+        }
+
+        return $settings;
+    }
+
+    /**
      * Get default settings.
      *
      * @return array Default settings.
