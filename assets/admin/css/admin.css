@@ -25,6 +25,18 @@
 .dpessr-form .dpessr-inline-checkboxes .dpessr-form-checkbox { display: inline-block; margin-right: var(--dpessr-px-xl); }
 .dpessr-form .dpessr-form-checkbox .dpessr-form-check-input { margin: 0 var(--dpessr-px-xs) 0 0; }
 
+/* Sortable Networks */
+.dpessr-sortable-networks { max-width: 360px; }
+.dpessr-form .dpessr-sortable-networks .dpessr-sortable-item { display: flex; align-items: center; gap: var(--dpessr-px-sm); padding: var(--dpessr-px-sm) 12px; margin-bottom: var(--dpessr-px-sm); background: var(--dpessr-bg-color); border: 1px solid var(--dpessr-border-color); border-radius: 4px; }
+.dpessr-form .dpessr-sortable-networks .dpessr-sortable-item .dpessr-form-check-input { margin: 0; }
+.dpessr-form .dpessr-sortable-networks .dpessr-sortable-item .dpessr-form-check-label { flex: 1; cursor: pointer; }
+.dpessr-drag-handle { display: inline-flex; align-items: center; color: #787c82; cursor: grab; border-radius: 3px; line-height: 1; }
+.dpessr-drag-handle svg { display: block; }
+.dpessr-drag-handle:active { cursor: grabbing; }
+.dpessr-drag-handle:focus-visible { outline: 2px solid var(--dpessr-primary-color); outline-offset: 2px; color: var(--dpessr-primary-color); }
+.dpessr-sortable-item.ui-sortable-helper { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); border-color: var(--dpessr-primary-color); }
+.dpessr-sort-placeholder { margin-bottom: var(--dpessr-px-sm); border: 1px dashed var(--dpessr-primary-color); border-radius: 4px; background: rgba(45, 137, 239, 0.05); box-sizing: border-box; }
+
 /* Switch */
 .dpessr-switch { 
     --dpessr-switch-width: 42px;

@@ -30,8 +30,49 @@
         });
     }
 
+    function dpessrInitSortableNetworks() {
+        var $list = $('.dpessr-sortable-networks');
+        if ( ! $list.length || ! $.fn.sortable ) {
+            return;
+        }
+
+        $list.sortable({
+            items: '> .dpessr-sortable-item',
+            handle: '.dpessr-drag-handle',
+            axis: 'y',
+            placeholder: 'dpessr-sort-placeholder',
+            tolerance: 'pointer',
+            forcePlaceholderSize: true
+        });
+
+        $list.on('keydown', '.dpessr-drag-handle', function(e) {
+            if ( e.key !== 'ArrowUp' && e.key !== 'ArrowDown' ) {
+                return;
+            }
+
+            e.preventDefault();
+            var $handle = $(this);
+            var $item   = $handle.closest('.dpessr-sortable-item');
+
+            if ( e.key === 'ArrowUp' ) {
+                var $prev = $item.prev('.dpessr-sortable-item');
+                if ( $prev.length ) {
+                    $item.insertBefore($prev);
+                    $handle.trigger('focus');
+                }
+            } else {
+                var $next = $item.next('.dpessr-sortable-item');
+                if ( $next.length ) {
+                    $item.insertAfter($next);
+                    $handle.trigger('focus');
+                }
+            }
+        });
+    }
+
     $(document).ready(function() {
         dpessrInitTabs();
         dpessrInitReviewNotice();
+        dpessrInitSortableNetworks();
     });
 })(jQuery);
