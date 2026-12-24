@@ -231,23 +231,89 @@ class DPESSR_Social_Share_Admin {
     }
 
     /**
+     * Retrieve the settings page tabs.
+     *
+     * @return array Normalized list of tab definitions.
+     */
+    public function get_admin_tabs() {
+        $tabs = [
+            'general'  => [
+                'id'            => 'dpessr-general',
+                'label'         => __( 'General', 'dp-easy-social-share' ),
+                'settings_page' => 'dpessr_share_general_page',
+                'callback'      => null,
+            ],
+            'inline'   => [
+                'id'            => 'dpessr-inline',
+                'label'         => __( 'Inline Buttons', 'dp-easy-social-share' ),
+                'settings_page' => 'dpessr_share_inline_page',
+                'callback'      => null,
+            ],
+            'floating' => [
+                'id'            => 'dpessr-floating',
+                'label'         => __( 'Floating Sidebar', 'dp-easy-social-share' ),
+                'settings_page' => 'dpessr_share_floating_page',
+                'callback'      => null,
+            ],
+        ];
+
+        /**
+         * Filter the settings page tabs and their panel definitions.
+         *
+         * @since 2.1.0
+         *
+         * @param array $tabs {
+         *     Array of tab definitions keyed by tab slug.
+         *
+         *     @type string        $id            HTML ID for the panel (and `#{$id}` anchor target). Defaults to `'dpessr-' . $key`.
+         *     @type string        $label         Human-readable tab label.
+         *     @type string        $settings_page Optional Settings API page slug passed to `do_settings_sections()`.
+         *     @type callable|null $callback      Optional custom render callback invoked inside the tab panel.
+         * }
+         */
+        $filtered = apply_filters( 'dpessr_admin_tabs', $tabs );
+
+        if ( ! is_array( $filtered ) || empty( $filtered ) ) {
+            $filtered = $tabs;
+        }
+
+        $normalized = [];
+        foreach ( $filtered as $key => $tab ) {
+            if ( ! is_array( $tab ) || empty( $tab['label'] ) ) {
+                continue;
+            }
+
+            $tab_id = ! empty( $tab['id'] ) ? sanitize_html_class( $tab['id'] ) : 'dpessr-' . sanitize_key( (string) $key );
+            if ( '' === $tab_id ) {
+                continue;
+            }
+
+            $tab['id']    = $tab_id;
+            $normalized[] = $tab;
+        }
+
+        return ! empty( $normalized ) ? $normalized : array_values( $tabs );
+    }
+
+    /**
      * Render the plugin settings page.
      *
      * @return void
      */
     public function render_admin_page() {
+        $tabs = $this->get_admin_tabs();
         ?>
         <div class="wrap dpessr-admin">
             <h1 class="wp-heading-inline"><?php esc_html_e( 'DP Easy Social Share Settings', 'dp-easy-social-share' ); ?></h1>
 
-            <?php  settings_errors(); ?>
+            <?php settings_errors(); ?>
 
             <div class="dpessr-admin-box">
                 <!-- Tabs -->
                 <div class="dpessr-tabs">
-                    <a href="#dpessr-general" class="dpessr-tab active"><?php esc_html_e( 'General', 'dp-easy-social-share' ); ?></a>
-                    <a href="#dpessr-inline" class="dpessr-tab"><?php esc_html_e( 'Inline Buttons', 'dp-easy-social-share' ); ?></a>
-                    <a href="#dpessr-floating" class="dpessr-tab"><?php esc_html_e( 'Floating Sidebar', 'dp-easy-social-share' ); ?></a>
+                    <?php foreach ( $tabs as $index => $tab ) : ?>
+                        <a href="#<?php echo esc_attr( $tab['id'] ); ?>" class="dpessr-tab<?php echo 0 === $index ? ' active' : ''; ?>"><?php echo esc_html( $tab['label'] ); ?></a>
+                    <?php endforeach; ?>
                 </div>
 
                 <form method="post" action="options.php" class="dpessr-form">
@@ -255,17 +321,18 @@ class DPESSR_Social_Share_Admin {
 
                     <!-- Tab Contents -->
                     <div class="dpessr-tab-content">
-                        <div class="dpessr-tab-panel active" id="dpessr-general">
-                            <?php do_settings_sections( 'dpessr_share_general_page' ); // Output settings sections and fields. ?>
-                        </div>
-
-                        <div class="dpessr-tab-panel" id="dpessr-inline">
-                            <?php do_settings_sections( 'dpessr_share_inline_page' ); // Output settings sections and fields. ?>
-                        </div>
-
-                        <div class="dpessr-tab-panel" id="dpessr-floating">
-                            <?php do_settings_sections( 'dpessr_share_floating_page' ); // Output settings sections and fields. ?>
-                        </div>
+                        <?php foreach ( $tabs as $index => $tab ) : ?>
+                            <div class="dpessr-tab-panel<?php echo 0 === $index ? ' active' : ''; ?>" id="<?php echo esc_attr( $tab['id'] ); ?>">
+                                <?php
+                                if ( ! empty( $tab['settings_page'] ) ) {
+                                    do_settings_sections( $tab['settings_page'] );
+                                }
+                                if ( ! empty( $tab['callback'] ) && is_callable( $tab['callback'] ) ) {
+                                    call_user_func( $tab['callback'], $tab );
+                                }
+                                ?>
+                            </div>
+                        <?php endforeach; ?>
                     </div>
 
                     <?php submit_button(); ?>
