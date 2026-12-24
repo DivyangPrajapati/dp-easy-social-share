@@ -368,6 +368,22 @@ class DPESSR_Social_Share_Admin {
             'dpessr_share_general_section'
         );
 
+        add_settings_field(
+            'dpessr_general_copy_link',
+            __( 'Copy Link Button', 'dp-easy-social-share' ),
+            [$this, 'render_general_copy_link_field'],
+            'dpessr_share_general_page',
+            'dpessr_share_general_section'
+        );
+
+        add_settings_field(
+            'dpessr_general_web_share',
+            __( 'Native Share Button', 'dp-easy-social-share' ),
+            [$this, 'render_general_web_share_field'],
+            'dpessr_share_general_page',
+            'dpessr_share_general_section'
+        );
+
         // Inline Share Settings
         add_settings_section(
             'dpessr_share_inline_section',
@@ -480,6 +496,9 @@ class DPESSR_Social_Share_Admin {
             $sanitized['networks'] = [];
         }
 
+        $sanitized['copy_link'] = ! empty( $input['copy_link'] ) ? 1 : 0;
+        $sanitized['web_share'] = ! empty( $input['web_share'] ) ? 1 : 0;
+
         return $sanitized;
     }
 
@@ -582,6 +601,58 @@ class DPESSR_Social_Share_Admin {
                 </div>';
         }
         echo '</div>';
+    }
+
+    /**
+     * Render a toggle switch field for a boolean setting.
+     *
+     * @param string $group       Settings group key ('general', 'inline', 'floating').
+     * @param string $key         Setting key inside the group.
+     * @param string $field_id    HTML element ID for the checkbox.
+     * @param string $description Optional field description text.
+     * @return void
+     */
+    private function render_switch_field( $group, $key, $field_id, $description = '' ) {
+        $settings = DPESSR_Social_Share_Helper::get_share_settings();
+        $options  = isset( $settings[ $group ] ) ? $settings[ $group ] : [];
+        $enabled  = ! empty( $options[ $key ] );
+
+        echo '<div class="dpessr-switch">
+            <input type="checkbox" id="' . esc_attr( $field_id ) . '" class="dpessr-switch-input" name="dpessr_share_settings[' . esc_attr( $group ) . '][' . esc_attr( $key ) . ']" value="1"' . checked( $enabled, true, false ) . '/>
+            <label for="' . esc_attr( $field_id ) . '" class="dpessr-switch-label"></label>
+        </div>';
+
+        if ( '' !== $description ) {
+            echo '<p class="description">' . esc_html( $description ) . '</p>';
+        }
+    }
+
+    /**
+     * Render Copy Link utility button toggle field.
+     *
+     * @return void
+     */
+    public function render_general_copy_link_field() {
+        $this->render_switch_field(
+            'general',
+            'copy_link',
+            'dpessr-general-copy-link',
+            __( 'Add a button that copies the current post URL to the visitor clipboard.', 'dp-easy-social-share' )
+        );
+    }
+
+    /**
+     * Render Native Web Share utility button toggle field.
+     *
+     * @return void
+     */
+    public function render_general_web_share_field() {
+        $this->render_switch_field(
+            'general',
+            'web_share',
+            'dpessr-general-web-share',
+            __( 'Show a native device share button on mobile and supported browsers (hidden automatically where unsupported).', 'dp-easy-social-share' )
+        );
     }
 
     /**

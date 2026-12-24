@@ -25,17 +25,22 @@ class DPESSR_Social_Share_Front {
     }
 
     /**
-     * Register front-end styles and enqueue them when inline or floating buttons will render.
+     * Register front-end styles/scripts and enqueue them when buttons will render.
      *
      * @return void
      */
     public function enqueue_assets() {
         self::register_style();
+        self::register_script();
 
         $settings = DPESSR_Social_Share_Helper::get_share_settings();
 
-        if ( ! empty( $settings['general']['networks'] ) && ( $this->should_render_inline( $settings ) || $this->should_render_floating( $settings ) ) ) {
+        if ( self::has_renderable_buttons( $settings ) && ( $this->should_render_inline( $settings ) || $this->should_render_floating( $settings ) ) ) {
             self::enqueue_style();
+
+            if ( self::has_utility_buttons( $settings ) ) {
+                self::enqueue_script();
+            }
         }
     }
 
@@ -51,6 +56,17 @@ class DPESSR_Social_Share_Front {
     }
 
     /**
+     * Register the front-end utility script (jQuery-free) once for on-demand enqueuing.
+     *
+     * @return void
+     */
+    private static function register_script() {
+        if ( ! wp_script_is( 'dpessr-front', 'registered' ) ) {
+            wp_register_script( 'dpessr-front', DPESSR_PLUGIN_URL . 'assets/js/front.js', [], DPESSR_PLUGIN_VERSION, true );
+        }
+    }
+
+    /**
      * Ensure the front-end stylesheet is registered and enqueued on demand.
      *
      * @return void
@@ -58,6 +74,38 @@ class DPESSR_Social_Share_Front {
     public static function enqueue_style() {
         self::register_style();
         wp_enqueue_style( 'dpessr-style' );
+    }
+
+    /**
+     * Ensure the front-end utility script is registered and enqueued on demand.
+     *
+     * @return void
+     */
+    public static function enqueue_script() {
+        self::register_script();
+        wp_enqueue_script( 'dpessr-front' );
+    }
+
+    /**
+     * Check whether any utility button (Copy Link or Web Share) is enabled.
+     *
+     * @param array $settings Complete plugin settings array.
+     * @return bool
+     */
+    private static function has_utility_buttons( $settings ) {
+        $general = isset( $settings['general'] ) && is_array( $settings['general'] ) ? $settings['general'] : [];
+        return ! empty( $general['copy_link'] ) || ! empty( $general['web_share'] );
+    }
+
+    /**
+     * Check whether at least one social network or utility button is enabled.
+     *
+     * @param array $settings Complete plugin settings array.
+     * @return bool
+     */
+    private static function has_renderable_buttons( $settings ) {
+        $general = isset( $settings['general'] ) && is_array( $settings['general'] ) ? $settings['general'] : [];
+        return ! empty( $general['networks'] ) || self::has_utility_buttons( $settings );
     }
 
     /**
@@ -183,20 +231,63 @@ class DPESSR_Social_Share_Front {
     }
 
     /**
+     * Build a single utility share button item (`copy_link` or `web_share`).
+     *
+     * @param string $utility Utility key ('copy_link' or 'web_share').
+     * @param string $url     URL to share or copy.
+     * @param string $title   Title to share.
+     * @param string $context Render context identifier.
+     * @return string Filtered utility button HTML.
+     */
+    private static function build_utility_button_html( $utility, $url, $title, $context ) {
+        $svg = DPESSR_Social_Share_Helper::get_utility_svg_icon( $utility );
+        if ( '' === $svg ) {
+            return '';
+        }
+
+        if ( 'copy_link' === $utility ) {
+            $label      = __( 'Copy link', 'dp-easy-social-share' );
+            $copied     = __( 'Link copied!', 'dp-easy-social-share' );
+            $item_html  = '<div class="dpessr-icon dpessr-icon-copy-link">';
+            $item_html .= '<button type="button" class="dpessr-link dpessr-copy-link" data-url="' . esc_url( $url ) . '" data-copied-label="' . esc_attr( $copied ) . '" aria-label="' . esc_attr( $label ) . '" title="' . esc_attr( $label ) . '">' . $svg . '</button>';
+            $item_html .= '<span class="dpessr-copy-feedback" role="status" aria-live="polite"></span>';
+            $item_html .= '</div>';
+        } elseif ( 'web_share' === $utility ) {
+            $label       = __( 'Share via device', 'dp-easy-social-share' );
+            $charset     = get_bloginfo( 'charset' );
+            $clean_title = html_entity_decode( wp_strip_all_tags( (string) $title ), ENT_QUOTES, $charset ? $charset : 'UTF-8' );
+            $item_html   = '<div class="dpessr-icon dpessr-icon-web-share" hidden>';
+            $item_html  .= '<button type="button" class="dpessr-link dpessr-web-share" data-url="' . esc_url( $url ) . '" data-title="' . esc_attr( $clean_title ) . '" aria-label="' . esc_attr( $label ) . '" title="' . esc_attr( $label ) . '">' . $svg . '</button>';
+            $item_html  .= '</div>';
+        } else {
+            return '';
+        }
+
+        $item_html = apply_filters( 'dpessr_icon_item_html', $item_html, $utility, $url, $label, $context );
+
+        return is_string( $item_html ) ? $item_html : '';
+    }
+
+    /**
      * Build the share-icons HTML markup for a given list of networks.
      *
      * Shared by inline, floating, and future embed renderers so per-icon
-     * markup and on-demand stylesheet loading stay in one place.
+     * markup and on-demand stylesheet/script loading stay in one place.
      *
      * @param array  $networks        List of enabled network keys (e.g. ['facebook', 'x']).
      * @param string $url             The URL to share.
      * @param string $title           The title to share.
      * @param string $wrapper_classes Space-separated class list for the outer wrapping <div>.
      * @param string $context         Render context identifier (e.g. 'inline', 'floating').
-     * @return string The rendered icons HTML, or an empty string if there are no valid networks.
+     * @return string The rendered icons HTML, or an empty string if there are no valid buttons.
      */
     public static function render_icons_html( $networks, $url, $title, $wrapper_classes, $context = 'inline' ) {
-        if ( empty( $networks ) || ! is_array( $networks ) ) {
+        $settings  = DPESSR_Social_Share_Helper::get_share_settings();
+        $copy_link = ! empty( $settings['general']['copy_link'] );
+        $web_share = ! empty( $settings['general']['web_share'] );
+        $networks  = is_array( $networks ) ? $networks : [];
+
+        if ( empty( $networks ) && ! $copy_link && ! $web_share ) {
             return '';
         }
 
@@ -226,9 +317,9 @@ class DPESSR_Social_Share_Front {
              * @since 2.1.0
              *
              * @param string $item_html    Rendered icon item HTML.
-             * @param string $network      Social network key (e.g. 'facebook', 'x').
+             * @param string $network      Social network or utility key (e.g. 'facebook', 'copy_link').
              * @param string $share_link   Escaped share URL.
-             * @param string $social_title Sanitized network display name.
+             * @param string $social_title Sanitized network or utility display label.
              * @param string $context      Render context (e.g. 'inline', 'floating').
              */
             $item_html = apply_filters( 'dpessr_icon_item_html', $item_html, $icon, $share_link, $network_name, $context );
@@ -236,6 +327,14 @@ class DPESSR_Social_Share_Front {
             if ( is_string( $item_html ) && '' !== $item_html ) {
                 $items_html .= $item_html;
             }
+        }
+
+        if ( $copy_link ) {
+            $items_html .= self::build_utility_button_html( 'copy_link', $url, $title, $context );
+        }
+
+        if ( $web_share ) {
+            $items_html .= self::build_utility_button_html( 'web_share', $url, $title, $context );
         }
 
         if ( '' === $items_html ) {
@@ -272,6 +371,10 @@ class DPESSR_Social_Share_Front {
         $after_html  = is_string( $after_html ) ? $after_html : '';
 
         self::enqueue_style();
+
+        if ( $copy_link || $web_share ) {
+            self::enqueue_script();
+        }
 
         return '<div class="' . esc_attr( $wrapper_classes ) . '">' . $before_html . $items_html . $after_html . '</div>';
     }
