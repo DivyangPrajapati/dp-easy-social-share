@@ -208,7 +208,7 @@ class DPESSR_Social_Share_Admin {
             wp_enqueue_style( 'dpess-admin', DPESSR_PLUGIN_URL . 'assets/admin/css/admin.css', false, DPESSR_PLUGIN_VERSION);
 
             // Load admin JS
-            wp_enqueue_script( 'dpess-admin', DPESSR_PLUGIN_URL . 'assets/admin/js/admin.js', [ 'jquery' ], DPESSR_PLUGIN_VERSION, true );
+            wp_enqueue_script( 'dpess-admin', DPESSR_PLUGIN_URL . 'assets/admin/js/admin.js', [ 'jquery', 'jquery-ui-sortable' ], DPESSR_PLUGIN_VERSION, true );
         }
     }
 
@@ -461,7 +461,21 @@ class DPESSR_Social_Share_Admin {
         $sanitized = [];
 
         if ( isset( $input['networks'] ) && is_array( $input['networks'] ) ) {
-            $sanitized['networks'] = array_map( 'sanitize_text_field', $input['networks'] );
+            $allowed_networks = array_keys( DPESSR_Social_Share_Helper::get_social_icons() );
+            $clean_networks   = [];
+
+            foreach ( $input['networks'] as $raw_network ) {
+                if ( ! is_scalar( $raw_network ) ) {
+                    continue;
+                }
+
+                $network = sanitize_key( (string) $raw_network );
+                if ( '' !== $network && in_array( $network, $allowed_networks, true ) && ! in_array( $network, $clean_networks, true ) ) {
+                    $clean_networks[] = $network;
+                }
+            }
+
+            $sanitized['networks'] = $clean_networks;
         } else {
             $sanitized['networks'] = [];
         }
@@ -527,17 +541,44 @@ class DPESSR_Social_Share_Admin {
      * @return void
      */
     public function render_social_networks_field() {
-        $settings   = DPESSR_Social_Share_Helper::get_share_settings();
-        $options    = isset($settings['general']) ? $settings['general'] : [];
-        $icons      = DPESSR_Social_Share_Helper::get_social_icons();
+        $settings       = DPESSR_Social_Share_Helper::get_share_settings();
+        $options        = isset( $settings['general'] ) ? $settings['general'] : [];
+        $icons          = DPESSR_Social_Share_Helper::get_social_icons();
+        $saved_networks = isset( $options['networks'] ) && is_array( $options['networks'] ) ? $options['networks'] : [];
 
-        echo '<div class="dpessr-form-checkboxes">';
-        foreach ( $icons as $key => $icon ) {
-            $checked    = isset( $options['networks'] ) && in_array( $key, $options['networks'], true );
+        $ordered_keys = [];
+        foreach ( $saved_networks as $network_key ) {
+            if ( is_string( $network_key ) && isset( $icons[ $network_key ] ) && ! in_array( $network_key, $ordered_keys, true ) ) {
+                $ordered_keys[] = $network_key;
+            }
+        }
+        foreach ( array_keys( $icons ) as $network_key ) {
+            if ( ! in_array( $network_key, $ordered_keys, true ) ) {
+                $ordered_keys[] = $network_key;
+            }
+        }
+
+        $grip_svg = DPESSR_Social_Share_Helper::sanitize_svg(
+            '<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M5.5 2.25a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0-2.5ZM10.5 2.25a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0-2.5ZM5.5 6.75a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0-2.5ZM10.5 6.75a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0-2.5ZM5.5 11.25a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0-2.5ZM10.5 11.25a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0-2.5Z"/></svg>'
+        );
+
+        echo '<div class="dpessr-form-checkboxes dpessr-sortable-networks">';
+        foreach ( $ordered_keys as $key ) {
+            $icon       = $icons[ $key ];
+            $checked    = in_array( $key, $saved_networks, true );
             $field_id   = 'dpessr-general-network-' . esc_attr( $key );
-            echo '<div class="dpessr-form-checkbox">
+            $icon_name  = wp_strip_all_tags( ucfirst( $icon['name'] ) );
+            $drag_label = sprintf(
+                /* translators: %s: Social network name */
+                __( 'Reorder %s (drag or use Up and Down arrow keys)', 'dp-easy-social-share' ),
+                $icon_name
+            );
+
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $grip_svg is sanitized via DPESSR_Social_Share_Helper::sanitize_svg(), and all dynamic values use esc_attr/esc_html/checked.
+            echo '<div class="dpessr-form-checkbox dpessr-sortable-item">
+                <span class="dpessr-drag-handle" role="button" tabindex="0" aria-label="' . esc_attr( $drag_label ) . '">' . $grip_svg . '</span>
                 <input type="checkbox" class="dpessr-form-check-input" name="dpessr_share_settings[general][networks][]" id="' . esc_attr( $field_id ) . '" value="' . esc_attr( $key ) . '"' . checked( $checked, true, false ) . '>
-                <label class="dpessr-form-check-label" for="' . esc_attr( $field_id ) . '" >'  . esc_html( ucfirst( $icon['name'] ) ) . '</label>
+                <label class="dpessr-form-check-label" for="' . esc_attr( $field_id ) . '">' . esc_html( $icon_name ) . '</label>
                 </div>';
         }
         echo '</div>';
