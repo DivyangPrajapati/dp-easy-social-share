@@ -19,6 +19,7 @@
     --dpessr-whatsapp-color: #25d366;
     --dpessr-reddit-color: #ff4500;
     --dpessr-pinterest-color: #bd081c;
+    --dpessr-telegram-color: #26a5e4;
     --dpessr-email-color: #dd4b39;
 }
 .dpessr-icons { 
@@ -76,6 +77,10 @@
 .dpessr-icons.dpessr-colors-brand .dpessr-link.dpessr-pinterest {
     --dpessr-icon-bg: var(--dpessr-pinterest-color);
     --dpessr-icon-hover-bg: var(--dpessr-pinterest-color);
+}
+.dpessr-icons.dpessr-colors-brand .dpessr-link.dpessr-telegram {
+    --dpessr-icon-bg: var(--dpessr-telegram-color);
+    --dpessr-icon-hover-bg: var(--dpessr-telegram-color);
 }
 .dpessr-icons.dpessr-colors-brand .dpessr-link.dpessr-email {
     --dpessr-icon-bg: var(--dpessr-email-color);
