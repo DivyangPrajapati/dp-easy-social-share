@@ -21,6 +21,8 @@
     --dpessr-pinterest-color: #bd081c;
     --dpessr-telegram-color: #26a5e4;
     --dpessr-email-color: #dd4b39;
+    --dpessr-copy-link-color: #555d66;
+    --dpessr-web-share-color: #2d89ef;
 }
 .dpessr-icons { 
     width: 100%; 
@@ -30,11 +32,23 @@
     margin-top: 20px;
     margin-bottom: 20px;
 }
+.dpessr-icons .dpessr-icon {
+    position: relative;
+}
+.dpessr-icons .dpessr-icon-web-share[hidden] {
+    display: none;
+}
 .dpessr-icons .dpessr-link {
     display: flex;
     justify-content: center;
     align-items: center;
     text-decoration: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
     width: var(--dpessr-icon-width);
     height: var(--dpessr-icon-height);
     background-color: var(--dpessr-icon-bg);
@@ -85,6 +99,49 @@
 .dpessr-icons.dpessr-colors-brand .dpessr-link.dpessr-email {
     --dpessr-icon-bg: var(--dpessr-email-color);
     --dpessr-icon-hover-bg: var(--dpessr-email-color);
+}
+.dpessr-icons.dpessr-colors-brand .dpessr-link.dpessr-copy-link {
+    --dpessr-icon-bg: var(--dpessr-copy-link-color);
+    --dpessr-icon-hover-bg: var(--dpessr-copy-link-color);
+}
+.dpessr-icons.dpessr-colors-brand .dpessr-link.dpessr-web-share {
+    --dpessr-icon-bg: var(--dpessr-web-share-color);
+    --dpessr-icon-hover-bg: var(--dpessr-web-share-color);
+}
+.dpessr-icons .dpessr-copy-feedback {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 6px);
+    transform: translateX(-50%);
+    background: #1d2327;
+    color: #ffffff;
+    font-size: 12px;
+    line-height: 1.2;
+    padding: 4px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease;
+    z-index: 10;
+}
+.dpessr-icons .dpessr-icon-copy-link.is-copied .dpessr-copy-feedback {
+    opacity: 1;
+    visibility: visible;
+}
+.dpessr-icons.dpessr-floating-left .dpessr-copy-feedback {
+    left: calc(100% + 8px);
+    bottom: auto;
+    top: 50%;
+    transform: translateY(-50%);
+}
+.dpessr-icons.dpessr-floating-right .dpessr-copy-feedback {
+    left: auto;
+    right: calc(100% + 8px);
+    bottom: auto;
+    top: 50%;
+    transform: translateY(-50%);
 }
 
 .dpessr-icons.dpessr-floating {

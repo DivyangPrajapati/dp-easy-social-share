@@ -173,6 +173,21 @@ class DPESSR_Social_Share_Helper {
     }
 
     /**
+     * Get utility button SVG markup (Copy Link, Web Share) sanitized for safe output.
+     *
+     * @param string $utility Utility button key ('copy_link' or 'web_share').
+     * @return string Sanitized SVG markup.
+     */
+    public static function get_utility_svg_icon( $utility ) {
+        $svgs = [
+            'copy_link' => '<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.--><path d="M579.8 267.7c56.5-56.5 56.5-148 0-204.5c-50-50-128.8-56.5-186.3-15.4l-1.6 1.1c-14.4 10.3-17.7 30.3-7.4 44.6s30.3 17.7 44.6 7.4l1.6-1.1c32.1-22.9 76-19.3 103.8 8.6c31.5 31.5 31.5 82.5 0 114L422.3 334.8c-31.5 31.5-82.5 31.5-114 0c-27.9-27.9-31.5-71.8-8.6-103.8l1.1-1.6c10.3-14.4 6.9-34.4-7.4-44.6s-34.4-6.9-44.6 7.4l-1.1 1.6C206.5 251.2 213 330 263 380c56.5 56.5 148 56.5 204.5 0L579.8 267.7zM60.21 244.3c-56.5 56.5-56.5 148 0 204.5c50 50 128.8 56.5 186.3 15.4l1.6-1.1c14.4-10.3 17.7-30.3 7.4-44.6s-30.3-17.7-44.6-7.4l-1.6 1.1c-32.1 22.9-76 19.3-103.8-8.6C74 372 74 321 105.5 289.5L217.7 177.2c31.5-31.5 82.5-31.5 114 0c27.9 27.9 31.5 71.8 8.6 103.8l-1.1 1.6c-10.3 14.4-6.9 34.4 7.4 44.6s34.4 6.9 44.6-7.4l1.1-1.6C433.5 260.8 426.1 181.1 376.1 131.1c-56.5-56.5-148-56.5-204.5 0L60.21 244.3z"/></svg>',
+            'web_share' => '<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.--><path d="M352 224c53 0 96-43 96-96s-43-96-96-96s-96 43-96 96c0 4 .3 8 .7 12l-152.5 84.7c-17.6-14.7-39.7-23.7-63.8-23.7c-53 0-96 43-96 96s43 96 96 96c24.1 0 46.2-9 63.8-23.7l152.5 84.7c-.4 4-.7 8-.7 12c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-24.1 0-46.2 9-63.8 23.7L135.7 299.7c.4-4 .7-8 .7-12s-.3-8-.7-12l152.5-84.7c17.6 14.7 39.7 23.7 63.8 23.7z"/></svg>',
+        ];
+
+        return isset( $svgs[ $utility ] ) ? self::sanitize_svg( $svgs[ $utility ] ) : '';
+    }
+
+    /**
      * Retrieve merged share settings with defaults applied per group.
      *
      * @return array Complete settings array with 'general', 'inline', and 'floating' groups.
@@ -201,7 +216,9 @@ class DPESSR_Social_Share_Helper {
      */
     public static function get_default_share_settings() {
         $share_settings = [
-            'networks' => ['facebook', 'x', 'linkedin', 'whatsapp']
+            'networks'  => ['facebook', 'x', 'linkedin', 'whatsapp'],
+            'copy_link' => 0,
+            'web_share' => 0,
         ];
 
         $share_inline  = [
@@ -230,7 +247,9 @@ class DPESSR_Social_Share_Helper {
      */
     public static function get_reset_share_settings() {
         $share_settings = [
-            'networks' => []
+            'networks'  => [],
+            'copy_link' => 0,
+            'web_share' => 0,
         ];
 
         $share_inline  = [
