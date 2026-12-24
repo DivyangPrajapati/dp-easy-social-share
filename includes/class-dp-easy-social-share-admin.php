@@ -222,7 +222,7 @@ class DPESSR_Social_Share_Admin {
         <div class="dpessr-admin-header">
             <div class="dpessr-admin-header-inner">
                 <div class="dpessr-header-logo">
-                    <img src="<?php echo esc_url( DPESSR_PLUGIN_URL . 'assets/admin/images/logo.svg' ); ?>" alt="DP Easy Social Share - Logo" class="dpessr-logo" />
+                    <img src="<?php echo esc_url( DPESSR_PLUGIN_URL . 'assets/admin/images/logo.svg' ); ?>" alt="<?php esc_attr_e( 'DP Easy Social Share - Logo', 'dp-easy-social-share' ); ?>" class="dpessr-logo" />
                     <span class="dpessr-admin-header-title"><?php esc_html_e( 'DP Easy Social Share', 'dp-easy-social-share' ); ?></span>
                 </div>
             </div>
@@ -245,9 +245,9 @@ class DPESSR_Social_Share_Admin {
             <div class="dpessr-admin-box">
                 <!-- Tabs -->
                 <div class="dpessr-tabs">
-                    <a href="#dpessr-general" class="dpessr-tab active">General</a>
-                    <a href="#dpessr-inline" class="dpessr-tab">Inline Buttons</a>
-                    <a href="#dpessr-floating" class="dpessr-tab">Floating Sidebar</a>
+                    <a href="#dpessr-general" class="dpessr-tab active"><?php esc_html_e( 'General', 'dp-easy-social-share' ); ?></a>
+                    <a href="#dpessr-inline" class="dpessr-tab"><?php esc_html_e( 'Inline Buttons', 'dp-easy-social-share' ); ?></a>
+                    <a href="#dpessr-floating" class="dpessr-tab"><?php esc_html_e( 'Floating Sidebar', 'dp-easy-social-share' ); ?></a>
                 </div>
 
                 <form method="post" action="options.php" class="dpessr-form">
@@ -460,7 +460,7 @@ class DPESSR_Social_Share_Admin {
      * @return void
      */
     public function render_social_networks_field() {
-        $settings   = get_option( 'dpessr_share_settings' );
+        $settings   = DPESSR_Social_Share_Helper::get_share_settings();
         $options    = isset($settings['general']) ? $settings['general'] : [];
         $icons      = DPESSR_Social_Share_Helper::get_social_icons();
 
@@ -482,7 +482,7 @@ class DPESSR_Social_Share_Admin {
      * @return void
      */
     public function render_inline_enabled_field() {
-        $settings   = get_option( 'dpessr_share_settings' );
+        $settings   = DPESSR_Social_Share_Helper::get_share_settings();
         $options    = isset($settings['inline']) ? $settings['inline'] : [];
         $enabled    = isset( $options['enabled'] ) ? (bool) $options['enabled'] : false;
 
@@ -498,7 +498,7 @@ class DPESSR_Social_Share_Admin {
      * @return void
      */
     public function render_inline_post_types_field() {
-        $settings   = get_option( 'dpessr_share_settings' );
+        $settings   = DPESSR_Social_Share_Helper::get_share_settings();
         $options    = isset($settings['inline']) ? $settings['inline'] : [];
         $post_types = get_post_types( [ 'public' => true ], 'names' );
 
@@ -520,7 +520,7 @@ class DPESSR_Social_Share_Admin {
      * @return void
      */
     public function render_inline_display_position_field() {
-        $settings   = get_option( 'dpessr_share_settings' );
+        $settings   = DPESSR_Social_Share_Helper::get_share_settings();
         $options    = isset($settings['inline']) ? $settings['inline'] : [];
         $position   = isset( $options['display_position'] ) && !empty( $options['display_position'] ) && isset( $this->inline_positions[ $options['display_position'] ] ) ? $options['display_position'] : 'below';
 
@@ -539,7 +539,7 @@ class DPESSR_Social_Share_Admin {
      * @return void
      */
     public function render_floating_enabled_field() {
-        $settings   = get_option( 'dpessr_share_settings' );
+        $settings   = DPESSR_Social_Share_Helper::get_share_settings();
         $options    = isset($settings['floating']) ? $settings['floating'] : [];
         $enabled    = isset( $options['enabled'] ) ? (bool) $options['enabled'] : false;
 
@@ -555,7 +555,7 @@ class DPESSR_Social_Share_Admin {
      * @return void
      */
     public function render_floating_post_types_field() {
-        $settings   = get_option( 'dpessr_share_settings' );
+        $settings   = DPESSR_Social_Share_Helper::get_share_settings();
         $options    = isset($settings['floating']) ? $settings['floating'] : [];
         $post_types = get_post_types( [ 'public' => true ], 'names' );
 
@@ -577,7 +577,7 @@ class DPESSR_Social_Share_Admin {
      * @return void
      */
     public function render_floating_display_position_field() {
-        $settings   = get_option( 'dpessr_share_settings' );
+        $settings   = DPESSR_Social_Share_Helper::get_share_settings();
         $options    = isset($settings['floating']) ? $settings['floating'] : [];
         $position   = isset( $options['display_position'] ) && !empty( $options['display_position'] ) && isset( $this->floating_positions[ $options['display_position'] ] ) ? $options['display_position'] : 'left';
 
