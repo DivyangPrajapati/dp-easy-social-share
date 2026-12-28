@@ -14,11 +14,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 class DPESSR_Social_Share_Admin {
 
     /**
+     * Array of button shape presets
+     *
+     * @var array
+     */
+    private $button_shapes;
+
+    /**
      * Array of inline positions
      *
      * @var array
      */
     private $inline_positions;
+
+    /**
+     * Array of inline alignment options
+     *
+     * @var array
+     */
+    private $inline_alignments;
 
     /**
      * Array of floating sidebar positions
@@ -33,8 +47,10 @@ class DPESSR_Social_Share_Admin {
      * @return void
      */
     public function __construct() {
-        $this->inline_positions     = $this->get_inline_positions();
-        $this->floating_positions   = $this->get_floating_positions();
+        $this->button_shapes      = $this->get_button_shapes();
+        $this->inline_positions   = $this->get_inline_positions();
+        $this->inline_alignments  = $this->get_inline_alignments();
+        $this->floating_positions = $this->get_floating_positions();
 
         add_action( 'admin_menu', [$this, 'add_admin_menu'] );
         add_action( 'current_screen', [$this, 'current_screen'] );
@@ -384,6 +400,14 @@ class DPESSR_Social_Share_Admin {
             'dpessr_share_general_section'
         );
 
+        add_settings_field(
+            'dpessr_general_button_shape',
+            __( 'Button Shape', 'dp-easy-social-share' ),
+            [$this, 'render_general_button_shape_field'],
+            'dpessr_share_general_page',
+            'dpessr_share_general_section'
+        );
+
         // Inline Share Settings
         add_settings_section(
             'dpessr_share_inline_section',
@@ -416,6 +440,30 @@ class DPESSR_Social_Share_Admin {
             'dpessr_share_inline_section'
         );
 
+        add_settings_field(
+            'dpessr_inline_alignment',
+            __( 'Alignment', 'dp-easy-social-share' ),
+            [$this, 'render_inline_alignment_field'],
+            'dpessr_share_inline_page',
+            'dpessr_share_inline_section'
+        );
+
+        add_settings_field(
+            'dpessr_inline_share_label',
+            __( 'Share Label', 'dp-easy-social-share' ),
+            [$this, 'render_inline_share_label_field'],
+            'dpessr_share_inline_page',
+            'dpessr_share_inline_section'
+        );
+
+        add_settings_field(
+            'dpessr_inline_spacing',
+            __( 'Button Spacing', 'dp-easy-social-share' ),
+            [$this, 'render_inline_spacing_field'],
+            'dpessr_share_inline_page',
+            'dpessr_share_inline_section'
+        );
+
         // Floating Sidebar Settings
         add_settings_section(
             'dpessr_share_floating_section',
@@ -444,6 +492,14 @@ class DPESSR_Social_Share_Admin {
             'dpessr_floating_display_position',
             __('Display Position', 'dp-easy-social-share'),
             [$this, 'render_floating_display_position_field'],
+            'dpessr_share_floating_page',
+            'dpessr_share_floating_section'
+        );
+
+        add_settings_field(
+            'dpessr_floating_hide_mobile',
+            __( 'Hide on Mobile', 'dp-easy-social-share' ),
+            [$this, 'render_floating_hide_mobile_field'],
             'dpessr_share_floating_page',
             'dpessr_share_floating_section'
         );
@@ -499,6 +555,12 @@ class DPESSR_Social_Share_Admin {
         $sanitized['copy_link'] = ! empty( $input['copy_link'] ) ? 1 : 0;
         $sanitized['web_share'] = ! empty( $input['web_share'] ) ? 1 : 0;
 
+        if ( isset( $input['button_shape'] ) && is_scalar( $input['button_shape'] ) && isset( $this->button_shapes[ $input['button_shape'] ] ) ) {
+            $sanitized['button_shape'] = sanitize_key( (string) $input['button_shape'] );
+        } else {
+            $sanitized['button_shape'] = 'circle';
+        }
+
         return $sanitized;
     }
 
@@ -519,11 +581,23 @@ class DPESSR_Social_Share_Admin {
             $sanitized['post_types'] = [];
         }
         
-        if ( isset( $input['display_position'] ) && !empty($input['display_position']) && isset( $this->inline_positions[ $input['display_position'] ] ) ) {
-            $sanitized['display_position'] = sanitize_text_field($input['display_position']);
+        if ( isset( $input['display_position'] ) && ! empty( $input['display_position'] ) && isset( $this->inline_positions[ $input['display_position'] ] ) ) {
+            $sanitized['display_position'] = sanitize_text_field( $input['display_position'] );
         } else {
             $sanitized['display_position'] = 'below';
         }
+
+        if ( isset( $input['alignment'] ) && is_scalar( $input['alignment'] ) && isset( $this->inline_alignments[ $input['alignment'] ] ) ) {
+            $sanitized['alignment'] = sanitize_key( (string) $input['alignment'] );
+        } else {
+            $sanitized['alignment'] = 'left';
+        }
+
+        $sanitized['share_label'] = isset( $input['share_label'] ) && is_scalar( $input['share_label'] )
+            ? sanitize_text_field( (string) $input['share_label'] )
+            : '';
+
+        $sanitized['spacing'] = ! empty( $input['spacing'] ) ? 1 : 0;
 
         return $sanitized;
     }
@@ -545,11 +619,13 @@ class DPESSR_Social_Share_Admin {
             $sanitized['post_types'] = [];
         }
 
-        if ( isset( $input['display_position'] ) && !empty($input['display_position']) && isset( $this->floating_positions[ $input['display_position'] ] ) ) {
+        if ( isset( $input['display_position'] ) && ! empty( $input['display_position'] ) && isset( $this->floating_positions[ $input['display_position'] ] ) ) {
             $sanitized['display_position'] = sanitize_text_field( $input['display_position'] );
         } else {
             $sanitized['display_position'] = 'left';
         }
+
+        $sanitized['hide_mobile'] = ! empty( $input['hide_mobile'] ) ? 1 : 0;
 
         return $sanitized; 
     }
@@ -656,6 +732,38 @@ class DPESSR_Social_Share_Admin {
     }
 
     /**
+     * Render a dropdown select field for a setting.
+     *
+     * @param string $group   Settings group key ('general', 'inline', 'floating').
+     * @param string $key     Setting key inside the group.
+     * @param array  $choices Associative array of value => label pairs.
+     * @param string $default Default value key if stored value is missing or invalid.
+     * @return void
+     */
+    private function render_select_field( $group, $key, $choices, $default ) {
+        $settings = DPESSR_Social_Share_Helper::get_share_settings();
+        $options  = isset( $settings[ $group ] ) ? $settings[ $group ] : [];
+        $current  = isset( $options[ $key ] ) && ! empty( $options[ $key ] ) && isset( $choices[ $options[ $key ] ] ) ? $options[ $key ] : $default;
+
+        echo '<select name="dpessr_share_settings[' . esc_attr( $group ) . '][' . esc_attr( $key ) . ']" class="dpessr-form-control">';
+        foreach ( $choices as $choice_key => $label ) {
+            echo '<option value="' . esc_attr( $choice_key ) . '" ' . selected( $current, $choice_key, false ) . '>'
+                . esc_html( $label ) .
+                '</option>';
+        }
+        echo '</select>';
+    }
+
+    /**
+     * Render Button Shape select field.
+     *
+     * @return void
+     */
+    public function render_general_button_shape_field() {
+        $this->render_select_field( 'general', 'button_shape', $this->button_shapes, 'circle' );
+    }
+
+    /**
      * Render inline enabled checkbox field.
      *
      * @return void
@@ -699,17 +807,43 @@ class DPESSR_Social_Share_Admin {
      * @return void
      */
     public function render_inline_display_position_field() {
-        $settings   = DPESSR_Social_Share_Helper::get_share_settings();
-        $options    = isset($settings['inline']) ? $settings['inline'] : [];
-        $position   = isset( $options['display_position'] ) && !empty( $options['display_position'] ) && isset( $this->inline_positions[ $options['display_position'] ] ) ? $options['display_position'] : 'below';
+        $this->render_select_field( 'inline', 'display_position', $this->inline_positions, 'below' );
+    }
 
-        echo '<select name="dpessr_share_settings[inline][display_position]" class="dpessr-form-control">';
-        foreach ($this->inline_positions as $key => $label) {
-            echo '<option value="' . esc_attr($key) . '" ' . selected($position, $key, false) . '>'
-                . esc_html($label) . 
-                '</option>';
-        }
-        echo '</select>';
+    /**
+     * Render Alignment select field for inline display.
+     *
+     * @return void
+     */
+    public function render_inline_alignment_field() {
+        $this->render_select_field( 'inline', 'alignment', $this->inline_alignments, 'left' );
+    }
+
+    /**
+     * Render plain-text Share Label input field for inline display.
+     *
+     * @return void
+     */
+    public function render_inline_share_label_field() {
+        $settings = DPESSR_Social_Share_Helper::get_share_settings();
+        $options  = isset( $settings['inline'] ) ? $settings['inline'] : [];
+        $label    = isset( $options['share_label'] ) ? (string) $options['share_label'] : '';
+
+        echo '<input type="text" id="dpessr-inline-share-label" class="dpessr-form-control" name="dpessr_share_settings[inline][share_label]" value="' . esc_attr( $label ) . '" placeholder="' . esc_attr__( 'e.g., Share via:', 'dp-easy-social-share' ) . '" />';
+    }
+
+    /**
+     * Render Button Spacing toggle field for inline display.
+     *
+     * @return void
+     */
+    public function render_inline_spacing_field() {
+        $this->render_switch_field(
+            'inline',
+            'spacing',
+            'dpessr-inline-spacing',
+            __( 'Add spacing between inline share buttons. Turn off for a flush strip.', 'dp-easy-social-share' )
+        );
     }
     
     /**
@@ -756,17 +890,34 @@ class DPESSR_Social_Share_Admin {
      * @return void
      */
     public function render_floating_display_position_field() {
-        $settings   = DPESSR_Social_Share_Helper::get_share_settings();
-        $options    = isset($settings['floating']) ? $settings['floating'] : [];
-        $position   = isset( $options['display_position'] ) && !empty( $options['display_position'] ) && isset( $this->floating_positions[ $options['display_position'] ] ) ? $options['display_position'] : 'left';
+        $this->render_select_field( 'floating', 'display_position', $this->floating_positions, 'left' );
+    }
 
-        echo '<select name="dpessr_share_settings[floating][display_position]" class="dpessr-form-control">';
-        foreach ($this->floating_positions as $key => $label) {
-            echo '<option value="' . esc_attr($key) . '" ' . selected($position, $key, false) . '>'
-                . esc_html($label) . 
-                '</option>';
-        }
-        echo '</select>';
+    /**
+     * Render Hide on Mobile toggle field for floating sidebar.
+     *
+     * @return void
+     */
+    public function render_floating_hide_mobile_field() {
+        $this->render_switch_field(
+            'floating',
+            'hide_mobile',
+            'dpessr-floating-hide-mobile',
+            __( 'Hide the floating sidebar on screens narrower than 768px.', 'dp-easy-social-share' )
+        );
+    }
+
+    /**
+     * Get button shape presets.
+     *
+     * @return array
+     */
+    public function get_button_shapes() {
+        return [
+            'circle'  => __( 'Circle', 'dp-easy-social-share' ),
+            'rounded' => __( 'Rounded Square', 'dp-easy-social-share' ),
+            'square'  => __( 'Square', 'dp-easy-social-share' ),
+        ];
     }
 
     /**
@@ -777,10 +928,24 @@ class DPESSR_Social_Share_Admin {
     public function get_inline_positions() {
         $positions = [
             'above'     => __('Above Post', 'dp-easy-social-share'), 
-            'below'     => __('Below Post', 'dp-easy-social-share')
+            'below'     => __('Below Post', 'dp-easy-social-share'),
+            'both'      => __('Above & Below Post', 'dp-easy-social-share'),
         ];
 
         return $positions;
+    }
+
+    /**
+     * Get inline alignment choices.
+     *
+     * @return array
+     */
+    public function get_inline_alignments() {
+        return [
+            'left'   => __( 'Left', 'dp-easy-social-share' ),
+            'center' => __( 'Center', 'dp-easy-social-share' ),
+            'right'  => __( 'Right', 'dp-easy-social-share' ),
+        ];
     }
 
     /**

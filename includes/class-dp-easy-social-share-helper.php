@@ -217,20 +217,25 @@ class DPESSR_Social_Share_Helper {
     public static function get_default_share_settings() {
         $share_settings = [
             'networks'  => ['facebook', 'x', 'linkedin', 'whatsapp'],
-            'copy_link' => 0,
-            'web_share' => 0,
+            'copy_link'    => 0,
+            'web_share'    => 0,
+            'button_shape' => 'circle',
         ];
 
         $share_inline  = [
             'enabled'           => 1,
             'post_types'        => ['post', 'page'],
-            'display_position'  => 'below'
+            'display_position'  => 'below',
+            'alignment'         => 'left',
+            'share_label'       => '',
+            'spacing'           => 1,
         ];
 
         $share_floating = [
             'enabled'           => 0,
             'post_types'        => [],
-            'display_position' => 'left',
+            'display_position'  => 'left',
+            'hide_mobile'       => 0,
         ];
 
         return [
@@ -246,28 +251,9 @@ class DPESSR_Social_Share_Helper {
      * @return array Reset settings.
      */
     public static function get_reset_share_settings() {
-        $share_settings = [
-            'networks'  => [],
-            'copy_link' => 0,
-            'web_share' => 0,
-        ];
+        $defaults                        = self::get_default_share_settings();
+        $defaults['general']['networks'] = [];
 
-        $share_inline  = [
-            'enabled'           => 1,
-            'post_types'        => ['post', 'page'],
-            'display_position'  => 'below'
-        ];
-
-        $share_floating = [
-            'enabled'           => 0,
-            'post_types'        => [],
-            'display_position'  => 'left',
-        ];
-
-        return [
-            'general'   => $share_settings,
-            'inline'    => $share_inline,
-            'floating'  => $share_floating,
-        ];
+        return $defaults;
     }
 }
