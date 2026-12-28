@@ -186,6 +186,54 @@ class DPESSR_Social_Share_Front {
     }
 
     /**
+     * Build the wrapper CSS class string for inline or floating output.
+     *
+     * @param string $context  Render context ('inline' or 'floating').
+     * @param array  $settings Complete plugin settings array.
+     * @return string Space-separated wrapper classes.
+     */
+    public static function build_wrapper_classes( $context, $settings ) {
+        $general = isset( $settings['general'] ) && is_array( $settings['general'] ) ? $settings['general'] : [];
+        $shape   = isset( $general['button_shape'] ) && in_array( $general['button_shape'], [ 'circle', 'rounded', 'square' ], true )
+            ? $general['button_shape']
+            : 'circle';
+
+        $classes = [
+            'dpessr-icons',
+            'dpessr-colors-brand',
+            'dpessr-shape-' . $shape,
+        ];
+
+        if ( 'floating' === $context ) {
+            $floating = isset( $settings['floating'] ) && is_array( $settings['floating'] ) ? $settings['floating'] : [];
+            $position = isset( $floating['display_position'] ) && in_array( $floating['display_position'], [ 'left', 'right' ], true )
+                ? $floating['display_position']
+                : 'left';
+
+            $classes[] = 'dpessr-floating';
+            $classes[] = 'dpessr-floating-' . $position;
+
+            if ( ! empty( $floating['hide_mobile'] ) ) {
+                $classes[] = 'dpessr-hide-mobile';
+            }
+        } else {
+            $inline    = isset( $settings['inline'] ) && is_array( $settings['inline'] ) ? $settings['inline'] : [];
+            $alignment = isset( $inline['alignment'] ) && in_array( $inline['alignment'], [ 'left', 'center', 'right' ], true )
+                ? $inline['alignment']
+                : 'left';
+
+            $classes[] = 'dpessr-inline-icons';
+            $classes[] = 'dpessr-align-' . $alignment;
+
+            if ( isset( $inline['spacing'] ) && empty( $inline['spacing'] ) ) {
+                $classes[] = 'dpessr-no-spacing';
+            }
+        }
+
+        return implode( ' ', $classes );
+    }
+
+    /**
      * Add social networks to the content based on plugin settings.
      *
      * @param string $content The original post content.
@@ -195,13 +243,19 @@ class DPESSR_Social_Share_Front {
         $settings = DPESSR_Social_Share_Helper::get_share_settings();
 
         if ( $this->should_render_inline( $settings ) ) {
-            $url            = get_permalink();
-            $title          = get_the_title();
-            $networks       = $settings['general']['networks'];
-            $social_buttons = self::render_icons_html( $networks, $url, $title, 'dpessr-icons dpessr-colors-brand dpessr-inline-icons', 'inline' );
+            $url             = get_permalink();
+            $title           = get_the_title();
+            $networks        = $settings['general']['networks'];
+            $wrapper_classes = self::build_wrapper_classes( 'inline', $settings );
+            $social_buttons  = self::render_icons_html( $networks, $url, $title, $wrapper_classes, 'inline' );
+            $position        = isset( $settings['inline']['display_position'] ) ? $settings['inline']['display_position'] : 'below';
 
-            if ( 'above' === $settings['inline']['display_position'] ) {
+            if ( 'above' === $position ) {
                 return $social_buttons . $content;
+            }
+
+            if ( 'both' === $position ) {
+                return $social_buttons . $content . $social_buttons;
             }
 
             return $content . $social_buttons;
@@ -222,8 +276,7 @@ class DPESSR_Social_Share_Front {
             $url             = get_permalink();
             $title           = get_the_title();
             $networks        = $settings['general']['networks'];
-            $position        = ! empty( $settings['floating']['display_position'] ) ? $settings['floating']['display_position'] : 'left';
-            $wrapper_classes = 'dpessr-icons dpessr-colors-brand dpessr-floating dpessr-floating-' . esc_attr( $position );
+            $wrapper_classes = self::build_wrapper_classes( 'floating', $settings );
 
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_icons_html() escapes each value (esc_url/esc_attr/esc_html) internally before returning the markup.
             echo self::render_icons_html( $networks, $url, $title, $wrapper_classes, 'floating' );
@@ -369,6 +422,11 @@ class DPESSR_Social_Share_Front {
 
         $before_html = is_string( $before_html ) ? $before_html : '';
         $after_html  = is_string( $after_html ) ? $after_html : '';
+        $label_html  = '';
+
+        if ( 'inline' === $context && ! empty( $settings['inline']['share_label'] ) ) {
+            $label_html = '<span class="dpessr-share-label">' . esc_html( $settings['inline']['share_label'] ) . '</span>';
+        }
 
         self::enqueue_style();
 
@@ -376,6 +434,6 @@ class DPESSR_Social_Share_Front {
             self::enqueue_script();
         }
 
-        return '<div class="' . esc_attr( $wrapper_classes ) . '">' . $before_html . $items_html . $after_html . '</div>';
+        return '<div class="' . esc_attr( $wrapper_classes ) . '">' . $before_html . $label_html . $items_html . $after_html . '</div>';
     }
 }
