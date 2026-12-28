@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DP Easy Social Share
  * Description: A simple social sharing plugin for WordPress
- * Version: 2.0.1
+ * Version: 2.1.0
  * Author: Divyang Prajapati
  * Author URI: https://github.com/DivyangPrajapati
  * License: GPLv3
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /* Define plugin directory constants */
-define( 'DPESSR_PLUGIN_VERSION', '2.0.1' );
+define( 'DPESSR_PLUGIN_VERSION', '2.1.0' );
 define( 'DPESSR_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DPESSR_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -62,6 +62,9 @@ class DPESSR_Social_Share {
         require_once DPESSR_PLUGIN_DIR . 'includes/class-dp-easy-social-share-helper.php';
         require_once DPESSR_PLUGIN_DIR . 'includes/class-dp-easy-social-share-admin.php';
         require_once DPESSR_PLUGIN_DIR . 'includes/class-dp-easy-social-share-front.php';
+        require_once DPESSR_PLUGIN_DIR . 'includes/class-dp-easy-social-share-shortcode.php';
+        require_once DPESSR_PLUGIN_DIR . 'includes/class-dp-easy-social-share-block.php';
+        require_once DPESSR_PLUGIN_DIR . 'includes/dp-easy-social-share-functions.php';
     }
 
     /**
@@ -164,6 +167,8 @@ class DPESSR_Social_Share {
     public function init_plugin() {
         new DPESSR_Social_Share_Admin();
         new DPESSR_Social_Share_Front();
+        new DPESSR_Social_Share_Shortcode();
+        new DPESSR_Social_Share_Block();
     }
 }
 

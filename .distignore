@@ -23,9 +23,14 @@ package-lock.json
 composer.json
 composer.lock
 
-# Documentation & tests
+# Documentation, AI tooling & tests
 CHANGELOG.md
 tests
+planning
+.agents
+AGENTS.md
+GEMINI.md
+CLAUDE.md
 
 # Logs & archives
 *.log

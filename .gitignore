@@ -19,3 +19,10 @@ Thumbs.db
 # Logs & archives
 *.log
 *.zip
+
+# Local planning, roadmaps & AI tooling
+planning/
+.agents/
+AGENTS.md
+GEMINI.md
+CLAUDE.md

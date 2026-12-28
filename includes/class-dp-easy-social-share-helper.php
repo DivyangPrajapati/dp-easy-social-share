@@ -90,6 +90,11 @@ class DPESSR_Social_Share_Helper {
                 'icon'  => '<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.--><path d="M204 6.5C101.4 6.5 0 74.9 0 185.6 0 256 39.6 296 63.6 296c9.9 0 15.6-27.6 15.6-35.4 0-9.3-23.7-29.1-23.7-67.8 0-80.4 61.2-137.4 140.4-137.4 68.1 0 118.5 38.7 118.5 109.8 0 53.1-21.3 152.7-90.3 152.7-24.9 0-46.2-18-46.2-43.8 0-37.8 26.4-74.4 26.4-113.4 0-66.2-93.9-54.2-93.9 25.8 0 16.8 2.1 35.4 9.6 50.7-13.8 59.4-42 147.9-42 209.1 0 18.9 2.7 37.5 4.5 56.4 3.4 3.8 1.7 3.4 6.9 1.5 50.4-69 48.6-82.5 71.4-172.8 12.3 23.4 44.1 36 69.3 36 106.2 0 153.9-103.5 153.9-196.8C384 71.3 298.2 6.5 204 6.5z"/></svg>',
                 'url'   => 'https://pinterest.com/pin/create/button/?url={url}'
             ],
+            'telegram'  => [
+                'name'  => 'Telegram',
+                'icon'  => '<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.--><path d="M248 8C111.033 8 0 119.033 0 256s111.033 248 248 248s248-111.033 248-248S384.967 8 248 8m114.952 168.66c-3.732 39.215-19.881 134.378-28.1 178.3c-3.476 18.584-10.322 24.816-16.948 25.425c-14.4 1.326-25.338-9.517-39.287-18.661c-21.827-14.308-34.158-23.215-55.346-37.177c-24.485-16.135-8.612-25 5.342-39.5c3.652-3.793 67.107-61.51 68.335-66.746c.153-.655.3-3.1-1.154-4.384s-3.59-.849-5.135-.5q-3.283.746-104.608 69.142q-14.845 10.194-26.894 9.934c-8.855-.191-25.888-5.006-38.551-9.123c-15.531-5.048-27.875-7.717-26.8-16.291q.84-6.7 18.45-13.7q108.446-47.248 144.628-62.3c68.872-28.647 83.183-33.623 92.511-33.789c2.052-.034 6.639.474 9.61 2.885a10.45 10.45 0 0 1 3.53 6.716a43.8 43.8 0 0 1 .417 9.769"/></svg>',
+                'url'   => 'https://t.me/share/url?url={url}&text={title}'
+            ],
             'email'  => [
                 'name'  => 'Email',
                 'icon'  => '<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.--><path d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48L48 64zM0 176L0 384c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-208L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z"/></svg>',
@@ -168,25 +173,69 @@ class DPESSR_Social_Share_Helper {
     }
 
     /**
+     * Get utility button SVG markup (Copy Link, Web Share) sanitized for safe output.
+     *
+     * @param string $utility Utility button key ('copy_link' or 'web_share').
+     * @return string Sanitized SVG markup.
+     */
+    public static function get_utility_svg_icon( $utility ) {
+        $svgs = [
+            'copy_link' => '<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.--><path d="M579.8 267.7c56.5-56.5 56.5-148 0-204.5c-50-50-128.8-56.5-186.3-15.4l-1.6 1.1c-14.4 10.3-17.7 30.3-7.4 44.6s30.3 17.7 44.6 7.4l1.6-1.1c32.1-22.9 76-19.3 103.8 8.6c31.5 31.5 31.5 82.5 0 114L422.3 334.8c-31.5 31.5-82.5 31.5-114 0c-27.9-27.9-31.5-71.8-8.6-103.8l1.1-1.6c10.3-14.4 6.9-34.4-7.4-44.6s-34.4-6.9-44.6 7.4l-1.1 1.6C206.5 251.2 213 330 263 380c56.5 56.5 148 56.5 204.5 0L579.8 267.7zM60.21 244.3c-56.5 56.5-56.5 148 0 204.5c50 50 128.8 56.5 186.3 15.4l1.6-1.1c14.4-10.3 17.7-30.3 7.4-44.6s-30.3-17.7-44.6-7.4l-1.6 1.1c-32.1 22.9-76 19.3-103.8-8.6C74 372 74 321 105.5 289.5L217.7 177.2c31.5-31.5 82.5-31.5 114 0c27.9 27.9 31.5 71.8 8.6 103.8l-1.1 1.6c-10.3 14.4-6.9 34.4 7.4 44.6s34.4 6.9 44.6-7.4l1.1-1.6C433.5 260.8 426.1 181.1 376.1 131.1c-56.5-56.5-148-56.5-204.5 0L60.21 244.3z"/></svg>',
+            'web_share' => '<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.--><path d="M352 224c53 0 96-43 96-96s-43-96-96-96s-96 43-96 96c0 4 .3 8 .7 12l-152.5 84.7c-17.6-14.7-39.7-23.7-63.8-23.7c-53 0-96 43-96 96s43 96 96 96c24.1 0 46.2-9 63.8-23.7l152.5 84.7c-.4 4-.7 8-.7 12c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-24.1 0-46.2 9-63.8 23.7L135.7 299.7c.4-4 .7-8 .7-12s-.3-8-.7-12l152.5-84.7c17.6 14.7 39.7 23.7 63.8 23.7z"/></svg>',
+        ];
+
+        return isset( $svgs[ $utility ] ) ? self::sanitize_svg( $svgs[ $utility ] ) : '';
+    }
+
+    /**
+     * Retrieve merged share settings with defaults applied per group.
+     *
+     * @return array Complete settings array with 'general', 'inline', and 'floating' groups.
+     */
+    public static function get_share_settings() {
+        $defaults = self::get_default_share_settings();
+        $saved    = get_option( 'dpessr_share_settings', [] );
+
+        if ( ! is_array( $saved ) ) {
+            $saved = [];
+        }
+
+        $settings = [];
+        foreach ( $defaults as $group => $group_defaults ) {
+            $group_saved        = isset( $saved[ $group ] ) && is_array( $saved[ $group ] ) ? $saved[ $group ] : [];
+            $settings[ $group ] = wp_parse_args( $group_saved, $group_defaults );
+        }
+
+        return $settings;
+    }
+
+    /**
      * Get default settings.
      *
      * @return array Default settings.
      */
     public static function get_default_share_settings() {
         $share_settings = [
-            'networks' => ['facebook', 'x', 'linkedin', 'whatsapp']
+            'networks'  => ['facebook', 'x', 'linkedin', 'whatsapp'],
+            'copy_link'    => 0,
+            'web_share'    => 0,
+            'button_shape' => 'circle',
         ];
 
         $share_inline  = [
             'enabled'           => 1,
             'post_types'        => ['post', 'page'],
-            'display_position'  => 'below'
+            'display_position'  => 'below',
+            'alignment'         => 'left',
+            'share_label'       => '',
+            'spacing'           => 1,
         ];
 
         $share_floating = [
             'enabled'           => 0,
             'post_types'        => [],
-            'display_position' => 'left',
+            'display_position'  => 'left',
+            'hide_mobile'       => 0,
         ];
 
         return [
@@ -202,26 +251,9 @@ class DPESSR_Social_Share_Helper {
      * @return array Reset settings.
      */
     public static function get_reset_share_settings() {
-        $share_settings = [
-            'networks' => []
-        ];
+        $defaults                        = self::get_default_share_settings();
+        $defaults['general']['networks'] = [];
 
-        $share_inline  = [
-            'enabled'           => 1,
-            'post_types'        => ['post', 'page'],
-            'display_position'  => 'below'
-        ];
-
-        $share_floating = [
-            'enabled'           => 0,
-            'post_types'        => [],
-            'display_position'  => 'left',
-        ];
-
-        return [
-            'general'   => $share_settings,
-            'inline'    => $share_inline,
-            'floating'  => $share_floating,
-        ];
+        return $defaults;
     }
 }
