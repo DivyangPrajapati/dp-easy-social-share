@@ -49,7 +49,7 @@ class DPESSR_Social_Share_Front {
      *
      * @return void
      */
-    private static function register_style() {
+    public static function register_style() {
         if ( ! wp_style_is( 'dpessr-style', 'registered' ) ) {
             wp_register_style( 'dpessr-style', DPESSR_PLUGIN_URL . 'assets/css/style.css', [], DPESSR_PLUGIN_VERSION );
         }
@@ -183,6 +183,89 @@ class DPESSR_Social_Share_Front {
          * @param string|false $post_type     Current post type slug, or false.
          */
         return (bool) apply_filters( 'dpessr_should_render_floating', $should_render, $settings, $post_id, $post_type );
+    }
+
+    /**
+     * Resolve and render share buttons from shortcode, block, or template tag arguments.
+     *
+     * @param array  $args {
+     *     Optional rendering overrides.
+     *
+     *     @type string|array $networks Comma-separated keys or array of network keys.
+     *     @type string       $url      Share URL override.
+     *     @type string       $title    Share title override.
+     *     @type string       $align    Alignment override ('left', 'center', or 'right').
+     *     @type string|null  $label    Plain-text label override, or null for plugin default.
+     * }
+     * @param string $context Render context identifier ('shortcode', 'block', or 'template').
+     * @return string Rendered share buttons HTML.
+     */
+    public static function render_share_from_args( $args = [], $context = 'shortcode' ) {
+        $args     = is_array( $args ) ? $args : [];
+        $settings = DPESSR_Social_Share_Helper::get_share_settings();
+
+        $has_networks_override = isset( $args['networks'] ) && '' !== $args['networks'] && [] !== $args['networks'];
+        if ( $has_networks_override ) {
+            $raw_networks = is_array( $args['networks'] )
+                ? $args['networks']
+                : explode( ',', (string) $args['networks'] );
+
+            $allowed_networks = array_keys( DPESSR_Social_Share_Helper::get_social_icons() );
+            $networks         = [];
+
+            foreach ( $raw_networks as $raw_network ) {
+                if ( ! is_scalar( $raw_network ) ) {
+                    continue;
+                }
+
+                $network = sanitize_key( trim( (string) $raw_network ) );
+                if ( '' !== $network && in_array( $network, $allowed_networks, true ) && ! in_array( $network, $networks, true ) ) {
+                    $networks[] = $network;
+                }
+            }
+        } else {
+            $networks = isset( $settings['general']['networks'] ) && is_array( $settings['general']['networks'] )
+                ? $settings['general']['networks']
+                : [];
+        }
+
+        if ( ! empty( $args['align'] ) && is_scalar( $args['align'] ) ) {
+            $align = sanitize_key( (string) $args['align'] );
+            if ( in_array( $align, [ 'left', 'center', 'right' ], true ) ) {
+                $settings['inline']['alignment'] = $align;
+            }
+        }
+
+        $is_rest = defined( 'REST_REQUEST' ) && REST_REQUEST;
+
+        if ( ! empty( $args['url'] ) && is_scalar( $args['url'] ) ) {
+            $url = esc_url_raw( (string) $args['url'] );
+        } elseif ( in_the_loop() || is_singular() ) {
+            $url = get_permalink();
+        } elseif ( $is_rest ) {
+            $url = home_url( '/' );
+        } else {
+            $url = home_url( add_query_arg( [] ) );
+        }
+
+        if ( ! empty( $args['title'] ) && is_scalar( $args['title'] ) ) {
+            $title = sanitize_text_field( (string) $args['title'] );
+        } elseif ( in_the_loop() || is_singular() ) {
+            $title = get_the_title();
+        } elseif ( $is_rest ) {
+            $title = get_bloginfo( 'name' );
+        } else {
+            $title = wp_get_document_title();
+        }
+
+        $render_args = [];
+        if ( array_key_exists( 'label', $args ) && null !== $args['label'] ) {
+            $render_args['share_label'] = is_scalar( $args['label'] ) ? (string) $args['label'] : '';
+        }
+
+        $wrapper_classes = self::build_wrapper_classes( $context, $settings );
+
+        return self::render_icons_html( $networks, (string) $url, (string) $title, $wrapper_classes, $context, $render_args );
     }
 
     /**
@@ -332,9 +415,10 @@ class DPESSR_Social_Share_Front {
      * @param string $title           The title to share.
      * @param string $wrapper_classes Space-separated class list for the outer wrapping <div>.
      * @param string $context         Render context identifier (e.g. 'inline', 'floating').
+     * @param array  $args            Optional render overrides (e.g. ['share_label' => '...']).
      * @return string The rendered icons HTML, or an empty string if there are no valid buttons.
      */
-    public static function render_icons_html( $networks, $url, $title, $wrapper_classes, $context = 'inline' ) {
+    public static function render_icons_html( $networks, $url, $title, $wrapper_classes, $context = 'inline', $args = [] ) {
         $settings  = DPESSR_Social_Share_Helper::get_share_settings();
         $copy_link = ! empty( $settings['general']['copy_link'] );
         $web_share = ! empty( $settings['general']['web_share'] );
@@ -422,10 +506,18 @@ class DPESSR_Social_Share_Front {
 
         $before_html = is_string( $before_html ) ? $before_html : '';
         $after_html  = is_string( $after_html ) ? $after_html : '';
+        $args        = is_array( $args ) ? $args : [];
         $label_html  = '';
+        $label_text  = '';
 
-        if ( 'inline' === $context && ! empty( $settings['inline']['share_label'] ) ) {
-            $label_html = '<span class="dpessr-share-label">' . esc_html( $settings['inline']['share_label'] ) . '</span>';
+        if ( array_key_exists( 'share_label', $args ) && null !== $args['share_label'] ) {
+            $label_text = sanitize_text_field( (string) $args['share_label'] );
+        } elseif ( 'floating' !== $context && ! empty( $settings['inline']['share_label'] ) ) {
+            $label_text = (string) $settings['inline']['share_label'];
+        }
+
+        if ( '' !== $label_text ) {
+            $label_html = '<span class="dpessr-share-label">' . esc_html( $label_text ) . '</span>';
         }
 
         self::enqueue_style();
