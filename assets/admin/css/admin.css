@@ -13,7 +13,7 @@
 }
 
 /* Header */
-.dpessr-admin-header { background-color: var(--dpessr-bg-color); padding: var(--dpessr-px-md) var(--dpessr-px-lg); margin-bottom: var(--dpessr-px-lg); box-shadow: var(--dpessr-box-shadow); margin-left: -20px; }
+.dpessr-admin-header { background-color: var(--dpessr-bg-color); padding: var(--dpessr-px-md) var(--dpessr-px-lg); margin-bottom: var(--dpessr-px-md); box-shadow: var(--dpessr-box-shadow); margin-left: -20px; }
 .dpessr-admin-header-title { font-size: 15px; font-weight: 600; color: var(--dpessr-text-color); margin: 0; }
 .dpessr-header-logo { display: flex; align-items: center; gap: var(--dpessr-px-sm); }
 .dpessr-logo { height: 36px; width: auto; flex-shrink: 0; display: block; }
